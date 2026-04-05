@@ -1,6 +1,6 @@
-module Utils (Command, CommandType, getOS) where
+module Utils (Command(..), CommandType(..)) where
 
-import System.Info (os)
+import Device
 
 data CommandType 
   = Set
@@ -10,7 +10,7 @@ data CommandType
 
 data Command = Command 
   { commandType   :: CommandType 
-  , device        :: Device
+  , device        :: DeviceType
   , value         :: Maybe Int
   } deriving (Show, Eq)
 
@@ -20,11 +20,4 @@ data OS
   | Unsupported 
   deriving (Show, Eq, Enum)
 
-getOS :: IO OS 
-getOS = 
-  x <- os 
-  case x of 
-    "mingw32" -> Windows 
-    "linux"   -> Linux 
-    _         -> Unsupported
     

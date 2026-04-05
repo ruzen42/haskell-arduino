@@ -20,12 +20,40 @@ parseInput t = parseOnly commandParser t
 
 commandParser :: Parser Command 
 commandParser = do 
-  skip (== "")
-  command <- string "set" <|> string "get" <|> string "setDevice"
-  deviceP <- string "set" <|> string "get" <|> string "setDevice"
-  valueP  <- satisfy isDigit
+  commandRaw <- string "set" 
+            <|> string "get" 
+            <|> string "setDevice"
 
-  Command { commandType = command, device = deviceP, value = pure (valueP) }
+  _ <- anyChar
+
+  deviceRaw <- string "Led" 
+         <|> string "Servo" 
+         <|> string "Raw" 
+         <|> string "Button"
+         <|> string "StepMotor"
+
+  _ <- anyChar
+  
+  let deviceP = case deviceRaw of 
+                  "Led"       -> Led 
+                  "Servo"     -> Led 
+                  "Raw"       -> RawPins
+                  "Button"    -> Button
+                  "StepMotor" -> StepMotor
+                  _           -> error "Uncorrect command" 
+
+  let command = case commandRaw of 
+                  "set"       -> Set
+                  "get"       -> Get 
+                  "setDevice" -> SetDevice 
+                  _           -> error "Uncorrect command" 
+
+
+  valueRaw  <- satisfy isDigit
+
+  let valueP = read [valueRaw] :: Int
+
+  return Command { commandType = command, device = deviceP, value = Just valueP }
 
 startConsole :: Arduino -> IO () 
 startConsole arduino = do 
@@ -39,7 +67,9 @@ startConsole arduino = do
       let input = parseInput $ T.pack raw
       
       case input of 
-        Right command -> execCommand arduino command 
-        Left error    -> TIO.putStrLn error
+        Right command -> do 
+          out <- execCommand arduino command 
+          TIO.putStrLn out 
+        Left error    -> putStrLn error
       
       loop

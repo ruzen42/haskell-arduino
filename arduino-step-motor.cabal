@@ -34,6 +34,8 @@ library
     exposed-modules: 
       Console,
       Device,
+      Utils, 
+      Arduino
     -- other-modules:
     -- other-extensions:
 
